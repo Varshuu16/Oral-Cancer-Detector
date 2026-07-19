@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Analysis Result | OralGuard AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #020617;
+      --card-bg: #0f172a;
+      --panel-bg: rgba(30, 41, 59, 0.6);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #06b6d4;
+
+      --high-bg: rgba(239, 68, 68, 0.1);
+      --high-border: rgba(239, 68, 68, 0.3);
+      --high-text: #ef4444;
+      --high-glow: 0 0 20px rgba(239, 68, 68, 0.3);
+
+      --low-bg: rgba(34, 197, 94, 0.1);
+      --low-border: rgba(34, 197, 94, 0.3);
+      --low-text: #22c55e;
+      --low-glow: 0 0 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .text-high {
+      color: var(--high-text) !important;
+    }
+
+    .text-low {
+      color: var(--low-text) !important;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(12px);
+      padding: 20px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-text strong {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text small {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: block;
+    }
+
+    .new-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .new-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .dashboard-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 30px;
+      letter-spacing: -0.5px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .alert {
+      position: relative;
+    }
+
+    .alert::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 24px;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .alert.high::after {
+      border: 2px solid var(--high-border);
+      box-shadow: inset 0 0 40px rgba(239, 68, 68, 0.05);
+    }
+
+    .alert.low::after {
+      border: 2px solid var(--low-border);
+      box-shadow: inset 0 0 40px rgba(34, 197, 94, 0.05);
+    }
+
+    .alert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
+
+    .alert-header h2 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .alert-summary {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .badge.high {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge.low {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge.normal {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .panel-card {
+      background: var(--panel-bg);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: transform 0.3s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .panel-card h3 {
+      margin: 0 0 20px 0;
+      font-size: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-circ {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .key-val {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .key-val:last-child {
+      border-bottom: none;
+    }
+
+    .key {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .val {
+      font-weight: 500;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .progress-wrap {
+      margin-top: 20px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      width: 0;
+      transition: width 1.5s cubic-bezier(0.1, 0.7, 0.1, 1);
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .image-wrapper {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .image-wrapper img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-label {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    ul.recs {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ul.recs li {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      border-left: 3px solid var(--primary);
+      line-height: 1.5;
+    }
+
+    .disclaimer {
+      max-width: 800px;
+      margin: 40px auto;
+      background: rgba(255, 152, 0, 0.1);
+      border: 1px solid rgba(255, 152, 0, 0.2);
+      padding: 20px 24px;
+      border-radius: 16px;
+      color: #fbbf24;
+      font-size: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🧠</div>
+      <div class="brand-text">
+        <strong>OralGuard AI</strong>
+        <small>Diagnostic Pipeline</small>
+      </div>
+    </div>
+    <a href="/" class="new-btn">Start New Analysis</a>
+  </header>
+
+  <div class="container">
+
+    <h1 class="dashboard-title">Prediction Diagnostics</h1>
+
+    <!-- ================= RESULT ================= -->
+    <div class="card alert {% if risk == 'HIGH' or assessment.status == 'Positive' %}high{% else %}low{% endif %}">
+      <div class="alert-header">
+        <div>
+          <h2 class="{% if risk == 'HIGH' or assessment.status == 'Positive' %}text-high{% else %}text-low{% endif %}">
+            Primary Classification: {{ assessment.status }} / {{ label }}
+          </h2>
+          <div style="margin-top: 10px;">
+            {% if risk == "HIGH" %}
+            <span class="badge high"><span style="font-size: 16px;">🔴</span> HIGH RISK INDICATOR</span>
+            {% else %}
+            <span class="badge low"><span style="font-size: 16px;">🟢</span> LOW RISK INDICATOR</span>
+            {% endif %}
+
+            <span class="badge normal" style="margin-left: 10px;">
+              Priority: {{ assessment.priority }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="alert-summary">
+        {% if risk == "HIGH" %}
+        High-risk oral lesion morphological structures detected. Priority clinical evaluation is strongly advised based
+        on convolutional features.
+        {% else %}
+        No high-risk cancerous patterns detected. Analyzed tissue margins align with normal physiological morphology.
+        {% endif %}
+        <br><br>
+        {{ assessment.summary }}
+      </p>
+    </div>
+
+    <!-- ================= GRAD-CAM ================= -->
+    <div class="card">
+      <h3 style="margin-top: 0; font-size: 22px;">Neural Heatmap Interface (Grad-CAM)</h3>
+      <div class="image-grid">
+        <div class="image-wrapper">
+          <img src="/{{ original_image }}" alt="Original Image">
+          <div class="img-label">Input Source</div>
+        </div>
+        <div class="image-wrapper" style="box-shadow: var(--glow);">
+          <img src="/{{ heatmap }}" alt="Grad-CAM Heatmap">
+          <div class="img-label">Activation Map</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PANELS ================= -->
+    <div class="grid">
+
+      <!-- Severity -->
+      <div class="panel-card">
+        <h3>
+          <div class="icon-circ">📊</div> Severity Index
+        </h3>
+
+        <div class="key-val">
+          <span class="key">Detected Level</span>
+          <span class="val {% if risk == 'HIGH' %}text-high{% else %}text-low{% endif %}">
+            {{ assessment.severity.level }}
+          </span>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span class="key">Confidence Score</span>
+            <span class="val">{{ assessment.severity.score }}%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="severityBar" data-width="{{ assessment.severity.score }}%"></div>
+          </div>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 15px;">{{ assessment.severity.summary }}</p>
+      </div>
+
+      <!-- Risk Factors -->
+      <div class="panel-card">
+        <h3>
+          <div class="icon-circ">⚠️</div> Risk Assessment
+        </h3>
+        <div class="key-val">
+          <span class="key">Calculated Probability</span>
+          <span class="val">{{ assessment.risk.probability }}</span>
+        </div>
+        <div class="key-val">
+          <span class="key">Systemic Level</span>
+          <span class="val">{{ assessment.risk.level }}</span>
+        </div>
+
+        <h4 style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); margin-top: 20px;">Correlated
+          Factors</h4>
+        <ul class="recs" style="border: none;">
+          {% for factor in assessment.risk.factors %}
+          <li
+            style="border-left: 2px solid #3b82f6; padding: 8px 12px; background: transparent; border-bottom: 1px solid rgba(255,255,255,0.05); margin:0; border-radius:0;">
+            {{ factor }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Morphology -->
+      <div class="panel-card">
+        <h3>
+          <div class="icon-circ">🔎</div> Lesion Morphology
+        </h3>
+        <div class="key-val">
+          <span class="key">Location</span>
+          <span class="val">{{ assessment.lesion.location }}</span>
+        </div>
+        <div class="key-val">
+          <span class="key">Estimated Size</span>
+          <span class="val">{{ assessment.lesion.size }}</span>
+        </div>
+        <div class="key-val">
+          <span class="key">Coloration</span>
+          <span class="val">{{ assessment.lesion.color }}</span>
+        </div>
+        <div class="key-val">
+          <span class="key">Border Pattern</span>
+          <span class="val">{{ assessment.lesion.border }}</span>
+        </div>
+        <div class="key-val">
+          <span class="key">Surface Texture</span>
+          <span class="val">{{ assessment.lesion.surface }}</span>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="panel-card">
+        <h3>
+          <div class="icon-circ">📋</div> Clinical Protocols
+        </h3>
+        <div class="key-val">
+          <span class="key">Action Urgency</span>
+          <span class="val {% if risk == 'HIGH' %}text-high{% else %}text-low{% endif %}">
+            {{ assessment.recommendation.urgency }}
+          </span>
+        </div>
+        <div style="margin-top: 15px;">
+          <ul class="recs">
+            {% for action in assessment.recommendation.actions %}
+            <li>{{ action }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <div style="font-size: 24px;">⚠️</div>
+    <div>
+      <strong>Medical Disclaimer:</strong> This application is designed solely as an investigational screening interface
+      for academic and research purposes. It does not constitute a certified medical device and must never substitute
+      definitive clinical diagnosis by an oncology professional.
+    </div>
+  </div>
+
+  <footer>
+    © 2026 OralGuard AI Diagnostics. Deep Learning for Medical Imaging.
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => {
+      const bar = document.getElementById('severityBar');
+      const width = bar.getAttribute('data-width');
+      setTimeout(() => {
+        bar.style.width = width;
+        if (parseInt(width) > 75) {
+          bar.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
+        }
+      }, 300);
+    });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Processing | OralGuard AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .bg-gradients {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #06b6d4 0%, #0f172a 60%);
+            opacity: 0.3;
+            animation: pulse-bg 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% {
+                transform: scale(1);
+                opacity: 0.2;
+            }
+
+            100% {
+                transform: scale(1.1);
+                opacity: 0.4;
+            }
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            width: 90%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            margin-top: 0;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #22d3ee, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card p {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .radar {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 40px auto;
+            border-radius: 50%;
+            border: 2px solid rgba(6, 182, 212, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radar::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 70%, rgba(6, 182, 212, 0.8) 100%);
+            animation: scan 2s linear infinite;
+        }
+
+        .radar::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #22d3ee;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22d3ee;
+        }
+
+        @keyframes scan {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .scanning-text {
+            font-size: 14px;
+            color: #38bdf8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 500;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-gradients"></div>
+
+    <div class="card">
+        <h2>Neural Initialization</h2>
+        <p>
+            Executing convolutional forward passes on the oral cavity matrix.<br>
+            Evaluating morphological structures.
+        </p>
+
+        <div class="radar"></div>
+
+        <div class="scanning-text">
+            Rendering Heatmaps...
+        </div>
+    </div>
+
+    <form id="analyzeForm" method="POST" enctype="multipart/form-data" action="{% url 'analyze' %}">
+        {% csrf_token %}
+        <input type="hidden" name="image_name" value="{{ image_name }}">
+    </form>
+
+    <script>
+        setTimeout(() => {
+            document.getElementById("analyzeForm").submit();
+        }, 2800); // 2.8 seconds
+    </script>
+
+</body>
+
+</html>
