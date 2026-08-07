@@ -150,7 +150,7 @@ def predict_and_gradcam(image_path):
     img_array = np.expand_dims(img_resized / 255.0, axis=0)
 
     pred = float(model.predict(img_array, verbose=0)[0][0])
-
+    print("Prediction:", pred)
     # Simple abnormality check (visual support)
     gray = cv2.cvtColor(img_resized, cv2.COLOR_RGB2GRAY)
     edges = cv2.Canny(gray, 50, 150)
